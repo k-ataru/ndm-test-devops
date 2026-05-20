@@ -1,0 +1,67 @@
+networks:
+  proxy_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+services:
+  app:
+    build: ./app
+    networks:
+      proxy_net:
+        ipv4_address: 172.20.0.10
+
+  nginx-01:
+    image: nginx:alpine
+    volumes:
+      - ./nginx/nginx.conf.template:/etc/nginx/nginx.conf.template:ro
+      - ./nginx/entrypoint.sh:/entrypoint.sh:ro
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    environment:
+      - CHAIN_ORDER=${CHAIN_ORDER}
+      - CHAIN_LINK=${CHAIN_LINK}
+      - NGINX_POSITION=1
+    networks:
+      proxy_net:
+        ipv4_address: 172.20.0.11
+    ports:
+      - "8081:80"
+    depends_on:
+      - app
+
+  nginx-02:
+    image: nginx:alpine
+    volumes:
+      - ./nginx/nginx.conf.template:/etc/nginx/nginx.conf.template:ro
+      - ./nginx/entrypoint.sh:/entrypoint.sh:ro
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    environment:
+      - CHAIN_ORDER=${CHAIN_ORDER}
+      - CHAIN_LINK=${CHAIN_LINK}
+      - NGINX_POSITION=2
+    networks:
+      proxy_net:
+        ipv4_address: 172.20.0.12
+    ports:
+      - "8082:80"
+    depends_on:
+      - app
+
+  nginx-03:
+    image: nginx:alpine
+    volumes:
+      - ./nginx/nginx.conf.template:/etc/nginx/nginx.conf.template:ro
+      - ./nginx/entrypoint.sh:/entrypoint.sh:ro
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    environment:
+      - CHAIN_ORDER=${CHAIN_ORDER}
+      - CHAIN_LINK=${CHAIN_LINK}
+      - NGINX_POSITION=3
+    networks:
+      proxy_net:
+        ipv4_address: 172.20.0.13
+    ports:
+      - "8083:80"
+    depends_on:
+      - app
